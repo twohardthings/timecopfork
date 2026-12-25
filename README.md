@@ -136,7 +136,7 @@ flutter test
 
 runs everything in [`test/`](test/), and CI runs it for every pull request and on `master`:
 
-- **Unit tests** ([`test/unit/`](test/unit/)): the blocs, the models, the CSV export and the database, which runs against a real in-memory SQLite database.
+- **Unit tests** ([`test/unit/`](test/unit/)): the blocs, the models, the CSV export and the database, which runs against a real in-memory SQLite database. They use the system's SQLite; on Debian and Ubuntu, install it with `sudo apt install libsqlite3-dev`.
 - **Screen tests** ([`test/screens/`](test/screens/)): start the whole app with in-memory data and use each screen the way a user would (start and stop timers, edit, filter, export, change settings).
 - **Golden tests** ([`test/goldens/`](test/goldens/)): render each screen and compare it with a reference image in `test/goldens/images/` (light, dark and Spanish). They fail when a screen looks different from its image.
 
