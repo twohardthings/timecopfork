@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:timecop/blocs/projects/bloc.dart';
 import 'package:timecop/blocs/settings/settings_bloc.dart';
+import 'package:timecop/blocs/timers/bloc.dart';
 import 'package:timecop/screens/dashboard/bloc/dashboard_bloc.dart';
 import 'package:timecop/screens/dashboard/components/DescriptionField.dart';
 import 'package:timecop/screens/dashboard/components/ProjectSelectField.dart';
@@ -31,10 +32,11 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final projectsBloc = BlocProvider.of<ProjectsBloc>(context);
     final settingsBloc = BlocProvider.of<SettingsBloc>(context);
+    final timersBloc = BlocProvider.of<TimersBloc>(context);
     final screenBorders = MediaQuery.of(context).padding;
 
     return BlocProvider<DashboardBloc>(
-        create: (_) => DashboardBloc(projectsBloc, settingsBloc),
+        create: (_) => DashboardBloc(projectsBloc, settingsBloc, timersBloc),
         child: Scaffold(
           appBar: const TopBar(),
           body: Column(

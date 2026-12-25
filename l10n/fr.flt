@@ -58,6 +58,7 @@ language = Langue
 automaticLanguage = Automatique
 collapseDays = Réduire les jours
 autocompleteDescription = Descriptions de saisie semi-automatique
+preselectLastProject = Présélectionner le dernier projet utilisé
 defaultFilterStartDateToMonday = Date de début du filtre par défaut au lundi
 hours = Heures
 total = Total

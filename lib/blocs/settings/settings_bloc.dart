@@ -77,6 +77,8 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           settings.getBool("nagAboutMissingTimer") ?? state.nagAboutMissingTimer;
       bool blockScreenshots =
           settings.getBool("blockScreenshots") ?? state.blockScreenshots;
+      bool preselectLastProject = settings.getBool("preselectLastProject") ??
+          state.preselectLastProject;
       emit(SettingsState(
         exportGroupTimers: exportGroupTimers,
         exportIncludeDate: exportIncludeDate,
@@ -99,6 +101,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         showProjectNames: showProjectNames,
         nagAboutMissingTimer: nagAboutMissingTimer,
         blockScreenshots: blockScreenshots,
+        preselectLastProject: preselectLastProject,
       ));
     });
 
@@ -187,6 +190,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       if (event.blockScreenshots != null) {
         await settings.setBool("blockScreenshots", event.blockScreenshots);
       }
+      if (event.preselectLastProject != null) {
+        await settings.setBool(
+            "preselectLastProject", event.preselectLastProject);
+      }
       emit(SettingsState.clone(
         state,
         exportGroupTimers: event.exportGroupTimers,
@@ -210,6 +217,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         showProjectNames: event.showProjectNames,
         nagAboutMissingTimer: event.nagAboutMissingTimer,
         blockScreenshots: event.blockScreenshots,
+        preselectLastProject: event.preselectLastProject,
       ));
     });
 

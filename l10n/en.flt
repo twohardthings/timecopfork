@@ -82,6 +82,7 @@ language = Language
 automaticLanguage = Automatic
 collapseDays = Collapse Days
 autocompleteDescription = Autocomplete Descriptions
+preselectLastProject = Preselect Last Used Project
 defaultFilterStartDateToMonday = Default Filter Start Date to Monday
 hours = Hours
 total = Total

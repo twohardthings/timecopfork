@@ -58,6 +58,7 @@ language = Bahasa
 automaticLanguage = Otomatis
 collapseDays = Tutup Hari
 autocompleteDescription = Deskripsi Pelengkapan Otomatis
+preselectLastProject = Pilih Otomatis Proyek yang Terakhir Digunakan
 defaultFilterStartDateToMonday = Tanggal Mulai Filter Default hingga Senin
 hours = Jam
 total = Jumlah

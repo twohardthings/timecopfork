@@ -36,6 +36,7 @@ class SettingsState extends Equatable {
   final bool showProjectNames;
   final bool nagAboutMissingTimer;
   final bool blockScreenshots;
+  final bool preselectLastProject;
 
   const SettingsState({
     required this.exportGroupTimers,
@@ -59,6 +60,7 @@ class SettingsState extends Equatable {
     required this.showProjectNames,
     required this.nagAboutMissingTimer,
     required this.blockScreenshots,
+    required this.preselectLastProject,
   });
 
   static SettingsState initial() {
@@ -84,6 +86,7 @@ class SettingsState extends Equatable {
       showProjectNames: false,
       nagAboutMissingTimer: false,
       blockScreenshots: false,
+      preselectLastProject: false,
     );
   }
 
@@ -110,6 +113,7 @@ class SettingsState extends Equatable {
     bool? showProjectNames,
     bool? nagAboutMissingTimer,
     bool? blockScreenshots,
+    bool? preselectLastProject,
   }) : this(
           exportGroupTimers: exportGroupTimers ?? settings.exportGroupTimers,
           exportIncludeDate: exportIncludeDate ?? settings.exportIncludeDate,
@@ -142,6 +146,8 @@ class SettingsState extends Equatable {
           showProjectNames: showProjectNames ?? settings.showProjectNames,
           nagAboutMissingTimer: nagAboutMissingTimer ?? settings.nagAboutMissingTimer,
           blockScreenshots: blockScreenshots ?? settings.blockScreenshots,
+          preselectLastProject:
+              preselectLastProject ?? settings.preselectLastProject,
         );
 
   @override
@@ -167,5 +173,6 @@ class SettingsState extends Equatable {
         showProjectNames,
         nagAboutMissingTimer,
         blockScreenshots,
+        preselectLastProject,
       ];
 }

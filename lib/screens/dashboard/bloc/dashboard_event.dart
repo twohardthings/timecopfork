@@ -32,6 +32,20 @@ class ProjectChangedEvent extends DashboardEvent {
   List<Object?> get props => [project];
 }
 
+/// The project of the last timer changed, or the setting to preselect it.
+class DefaultProjectChangedEvent extends DashboardEvent {
+  const DefaultProjectChangedEvent();
+  @override
+  List<Object> get props => [];
+}
+
+/// The selected project was deleted or archived.
+class ProjectRemovedEvent extends DashboardEvent {
+  const ProjectRemovedEvent();
+  @override
+  List<Object> get props => [];
+}
+
 class ResetEvent extends DashboardEvent {
   const ResetEvent();
   @override

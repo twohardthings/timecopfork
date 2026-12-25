@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:timecop/blocs/projects/bloc.dart';
+import 'package:timecop/blocs/settings/bloc.dart';
+import 'package:timecop/models/project.dart';
 import 'package:timecop/screens/projects/ProjectsScreen.dart';
 import 'package:timecop/screens/timer/TimerEditor.dart';
 
@@ -126,6 +129,145 @@ void main() {
       app.projects.getProjectByID(running.projectID)?.name,
       'Administration',
     );
+  });
+
+  group('"preselect last project"', () {
+    Future<TestApp> pump(
+      WidgetTester tester, {
+      InMemoryDataProvider? data,
+      bool enabled = true,
+    }) async => pumpApp(
+      tester,
+      data: data ?? await sampleData(),
+      settings: InMemorySettingsProvider()
+        ..values.addAll({
+          'defaultFilterDays': -1,
+          'preselectLastProject': enabled,
+        }),
+    );
+
+    /// Sample data plus a last timer for the project called [name].
+    Future<InMemoryDataProvider> lastTimerFor(String name) async {
+      final data = await sampleData();
+      await data.createTimer(
+        description: 'Last',
+        projectID: data.projects.firstWhere((p) => p.name == name).id,
+        // created last, but its start was moved before the other timers
+        startTime: DateTime(2020, 3, 1, 9),
+        endTime: DateTime(2020, 3, 1, 10),
+      );
+      return data;
+    }
+
+    Finder selected(String? name) =>
+        find.byTooltip(name == null ? 'Project' : 'Project ($name)');
+
+    Future<void> pick(TestApp app, String name) async {
+      await app.tester.tap(find.byTooltip(RegExp(r'^Project( \(.*\))?$')));
+      await app.settle();
+      await app.tester.tap(
+        find.descendant(
+          of: find.byType(SimpleDialog),
+          matching: find.text(name),
+        ),
+      );
+      await app.settle();
+    }
+
+    Future<void> start(TestApp app) async {
+      await app.tester.tap(find.byKey(const Key('startTimerButton')));
+      await app.settle();
+      expect(app.tester.takeException(), isNull);
+    }
+
+    Future<void> stop(TestApp app) async {
+      await app.tester.tap(find.byTooltip('Stop Timer'));
+      await app.settle();
+    }
+
+    testWidgets('off: no project after a start and at launch', (tester) async {
+      final app = await pump(
+        tester,
+        data: await lastTimerFor('Time Cop'),
+        enabled: false,
+      );
+      expect(selected(null), findsOneWidget);
+      await pick(app, 'Administration');
+      await start(app);
+      expect(selected(null), findsOneWidget);
+    });
+
+    testWidgets('selects the project of the last timer at launch', (
+      tester,
+    ) async {
+      final app = await pump(tester, data: await lastTimerFor('Time Cop'));
+      expect(selected('Time Cop'), findsOneWidget);
+      await start(app);
+      expect(app.timers.state.timers.last.projectID, 1);
+    });
+
+    testWidgets('keeps the project after a start', (tester) async {
+      final app = await pump(tester);
+      // the last sample timer has no project
+      expect(selected(null), findsOneWidget);
+      await pick(app, 'Administration');
+      await start(app);
+      expect(selected('Administration'), findsOneWidget);
+      await stop(app);
+      expect(selected('Administration'), findsOneWidget);
+    });
+
+    testWidgets('"(no project)" can be picked and is kept, too', (
+      tester,
+    ) async {
+      final app = await pump(tester, data: await lastTimerFor('Time Cop'));
+      await pick(app, '(no project)');
+      // the timers bloc updates every second; that must not undo the choice
+      await tester.pump(const Duration(seconds: 2));
+      await app.settle();
+      expect(selected(null), findsOneWidget);
+      await start(app);
+      expect(app.timers.state.timers.last.projectID, isNull);
+      expect(selected(null), findsOneWidget);
+    });
+
+    testWidgets('an archived project is not selected', (tester) async {
+      await pump(tester, data: await lastTimerFor('Old project'));
+      expect(tester.takeException(), isNull);
+      expect(selected(null), findsOneWidget);
+    });
+
+    testWidgets('archiving the picked project selects the default again', (
+      tester,
+    ) async {
+      final app = await pump(tester, data: await lastTimerFor('Time Cop'));
+      await pick(app, 'Administration');
+      final admin = app.projects.state.projects.firstWhere(
+        (p) => p.name == 'Administration',
+      );
+      app.projects.add(EditProject(Project.clone(admin, archived: true)));
+      await app.settle();
+      expect(tester.takeException(), isNull);
+      expect(selected('Time Cop'), findsOneWidget);
+    });
+
+    testWidgets('turning the setting on and off applies at once', (
+      tester,
+    ) async {
+      final app = await pump(
+        tester,
+        data: await lastTimerFor('Time Cop'),
+        enabled: false,
+      );
+      app.settingsBloc.add(const SetBoolValueEvent(preselectLastProject: true));
+      await app.settle();
+      expect(selected('Time Cop'), findsOneWidget);
+      app.settingsBloc.add(
+        const SetBoolValueEvent(preselectLastProject: false),
+      );
+      await app.settle();
+      expect(selected(null), findsOneWidget);
+    });
   });
 
   testWidgets('"stop all" stops every running timer', (tester) async {

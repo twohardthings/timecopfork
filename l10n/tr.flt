@@ -29,6 +29,7 @@ pleaseEnterAName = Lütfen bir ad girin
 save = Kaydet
 create = Oluştur
 autocompleteDescription = Açıklamaları Otomatik Tamamla
+preselectLastProject = Son Kullanılan Projeyi Önceden Seç
 projectName = Proje Adı
 whatWereYouDoing = Ne yapıyordun?
 nHours = { $hours } saat

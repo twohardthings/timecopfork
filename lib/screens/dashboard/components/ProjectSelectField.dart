@@ -46,7 +46,7 @@ class _ProjectSelectFieldState extends State<ProjectSelectField> {
                   projectsBloc
                       .getProjectByID(state.newProject!.id)!
                       .archived)) {
-            bloc.add(const ProjectChangedEvent(null));
+            bloc.add(const ProjectRemovedEvent());
             return const IconButton(
               alignment: Alignment.centerLeft,
               icon: ProjectColour(project: null),

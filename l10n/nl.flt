@@ -1,5 +1,6 @@
 runningTimersNotificationBody = Timers lopen nog steeds op de achtergrond
 autocompleteDescription = Autocomplete Beschrijvingen
+preselectLastProject = Laatst gebruikte project vooraf selecteren
 selectNone = Selecteer Geen
 selectAll = Alles kiezen
 oneTimerAtATime = Slechts één lopende timer per keer toestaan

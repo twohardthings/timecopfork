@@ -34,6 +34,7 @@ void main() {
     ('Show Project Names', 'showProjectNames', false),
     ('Collapse Days', 'collapseDays', false),
     ('Autocomplete Descriptions', 'autocompleteDescription', true),
+    ('Preselect Last Used Project', 'preselectLastProject', false),
     (
       'Default Filter Start Date to Monday',
       'defaultFilterStartDateToMonday',
