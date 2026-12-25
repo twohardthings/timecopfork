@@ -142,6 +142,17 @@ class SettingsScreen extends StatelessWidget {
               bloc: settingsBloc,
               builder: (BuildContext context, SettingsState settings) =>
                   SwitchListTile.adaptive(
+                title: Text(L10N.of(context).tr.preselectLastProject),
+                value: settings.preselectLastProject,
+                onChanged: (bool value) => settingsBloc
+                    .add(SetBoolValueEvent(preselectLastProject: value)),
+                activeThumbColor: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            BlocBuilder<SettingsBloc, SettingsState>(
+              bloc: settingsBloc,
+              builder: (BuildContext context, SettingsState settings) =>
+                  SwitchListTile.adaptive(
                 title: Text(L10N.of(context).tr.defaultFilterStartDateToMonday),
                 value: settings.defaultFilterStartDateToMonday,
                 onChanged: (bool value) => settingsBloc.add(

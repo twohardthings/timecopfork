@@ -45,6 +45,7 @@ language = Jazyk
 automaticLanguage = Výchozí
 collapseDays = Sbalit dny
 autocompleteDescription = Automaticky doplňovat popisy
+preselectLastProject = Předvybrat naposledy použitý projekt
 defaultFilterStartDateToMonday = Výchozí začátek filtru je pondělí
 save = Uložit
 hours = Hodiny

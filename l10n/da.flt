@@ -82,6 +82,7 @@ automaticLanguage = Automatisk
 language = Sprog
 collapseDays = Kollaps dage
 autocompleteDescription = Autofuldfør beskrivelser
+preselectLastProject = Forvælg det senest brugte projekt
 defaultFilterStartDateToMonday = Standardfilterets startdato til mandag
 total = I alt
 selectNone = Vælg Ingen

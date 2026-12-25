@@ -58,6 +58,7 @@ notes = Notiser
 automaticLanguage = Automatisk
 collapseDays = Fold sammen dager
 autocompleteDescription = Autofullfør beskrivelser
+preselectLastProject = Forhåndsvelg sist brukte prosjekt
 defaultFilterStartDateToMonday = Mandag som standard filterstartdato
 hours = Timer
 total = Totalt

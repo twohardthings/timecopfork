@@ -58,6 +58,7 @@ language = لغة
 automaticLanguage = تلقائي
 collapseDays = اغلاق الايام
 autocompleteDescription = الاكمال التلقائى للوصف
+preselectLastProject = تحديد آخر مشروع مستخدم مسبقًا
 defaultFilterStartDateToMonday = تاريخ بدء التصفية الافتراضي ليوم الاثنين
 hours = ساعات
 total = مجموع

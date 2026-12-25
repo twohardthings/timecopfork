@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+* Settings: "Preselect Last Used Project" (off by default) selects the
+  project of the last timer for the next one, instead of "(no project)" (#50).
+
 ### Changed
 * Updated the remaining dependencies to their current major versions (#15).
 * Replaced the discontinued Markdown package with its successor (#14).

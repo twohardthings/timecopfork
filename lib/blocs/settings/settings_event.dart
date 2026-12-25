@@ -56,6 +56,7 @@ class SetBoolValueEvent extends SettingsEvent {
   final bool? showProjectNames;
   final bool? nagAboutMissingTimer;
   final bool? blockScreenshots;
+  final bool? preselectLastProject;
 
   const SetBoolValueEvent(
       {this.exportGroupTimers,
@@ -76,7 +77,8 @@ class SetBoolValueEvent extends SettingsEvent {
       this.showRunningTimersAsNotifications,
       this.showProjectNames,
       this.nagAboutMissingTimer,
-      this.blockScreenshots});
+      this.blockScreenshots,
+      this.preselectLastProject});
 
   @override
   List<Object?> get props => [
@@ -99,6 +101,7 @@ class SetBoolValueEvent extends SettingsEvent {
         showProjectNames,
         nagAboutMissingTimer,
         blockScreenshots,
+        preselectLastProject,
       ];
 }
 

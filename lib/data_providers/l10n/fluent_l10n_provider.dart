@@ -276,6 +276,10 @@ class FluentL10NProvider extends L10NProvider {
       _bundle.format("blockScreenshotsDescription", errors: _errors) ??
       "blockScreenshotsDescription";
   @override
+  String get preselectLastProject =>
+      _bundle.format("preselectLastProject", errors: _errors) ??
+      "preselectLastProject";
+  @override
   String langName(Locale locale) {
     switch (locale.languageCode) {
       case "ar":

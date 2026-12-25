@@ -62,6 +62,7 @@ language = Язык
 automaticLanguage = Автоматически
 collapseDays = Сворачивать дни
 autocompleteDescription = Автоматическое дополнение описаний
+preselectLastProject = Предварительно выбирать последний использованный проект
 defaultFilterStartDateToMonday = Дата начала фильтра по умолчанию — понедельник
 hours = Часы
 total = Всего
