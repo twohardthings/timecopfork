@@ -125,8 +125,12 @@ These are what users and other repositories rely on:
     release notes have no VirusTotal table.
   - F-Droid: without `FDROID_DISPATCH_TOKEN`, or if the trigger fails, the
     F-Droid repo picks the release up with its daily run.
-- CodeRabbit and Codex review every PR. Fix findings that hold up, minor ones
-  included, in the same PR, then reply on each thread and resolve it. Reply
-  instead of changing code when a finding is wrong.
+- Codex reviews every PR by itself. CodeRabbit has to be asked while the
+  repository has fewer than 10 stars: comment `@coderabbitai review` on the PR
+  once it's ready, and again after pushing larger changes. Its reviews are
+  rate-limited, so don't ask after every push.
+- Wait for both reviews. Fix findings that hold up, minor ones included, in
+  the same PR, then reply on each thread and resolve it. Reply instead of
+  changing code when a finding is wrong.
 - Keep the original copyright notices (Apache-2.0). Don't reuse the
   original's name or logo as they are.
