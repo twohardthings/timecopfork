@@ -127,8 +127,9 @@ These are what users and other repositories rely on:
     F-Droid repo picks the release up with its daily run.
 - Codex reviews every PR by itself. CodeRabbit has to be asked while the
   repository has fewer than 10 stars: comment `@coderabbitai review` on the PR
-  once it's ready, and again after pushing larger changes. Its reviews are
-  rate-limited, so don't ask after every push.
+  once it's ready, and again after pushing larger changes. It allows about one
+  review an hour, so don't ask after every push. If it answers "Review limit
+  reached", ask again after the time it names.
 - Wait for both reviews. Fix findings that hold up, minor ones included, in
   the same PR, then reply on each thread and resolve it. Reply instead of
   changing code when a finding is wrong.
