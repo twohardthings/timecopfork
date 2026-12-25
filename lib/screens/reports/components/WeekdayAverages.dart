@@ -122,7 +122,7 @@ class WeekdayAverages extends StatelessWidget {
                   barTouchData: BarTouchData(
                       enabled: true,
                       touchTooltipData: BarTouchTooltipData(
-                          tooltipBgColor: Theme.of(context).cardColor,
+                          getTooltipColor: (_) => Theme.of(context).cardColor,
                           getTooltipItem: (BarChartGroupData group,
                                   int groupIndex,
                                   BarChartRodData rod,

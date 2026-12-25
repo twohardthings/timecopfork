@@ -19,13 +19,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as dt;
-import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:timecop/blocs/projects/bloc.dart';
 import 'package:timecop/blocs/settings/settings_bloc.dart';
 import 'package:timecop/blocs/timers/bloc.dart';
+import 'package:timecop/components/AppMarkdown.dart';
 import 'package:timecop/components/ProjectColour.dart';
 import 'package:timecop/l10n.dart';
 import 'package:timecop/models/project.dart';
@@ -427,7 +427,7 @@ class _TimerEditorState extends State<TimerEditor> {
                     onTap: () async => await _editNotes(context),
                     child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                        child: Markdown(data: _notes!)))),
+                        child: AppMarkdown(data: _notes!)))),
           ],
         ),
       ),

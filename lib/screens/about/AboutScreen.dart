@@ -12,11 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:timecop/components/AppMarkdown.dart';
 import 'package:timecop/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -201,59 +201,13 @@ class _MarkdownPageState extends State<MarkdownPage> {
     if (mounted) setState(() => _markdown = markdown);
   }
 
-  /// flutter_markdown falls back to the legacy Material theme, which the app
-  /// no longer provides, so derive every text style from the app's theme.
-  MarkdownStyleSheet _styleSheet(ThemeData theme) {
-    final text = theme.textTheme;
-    final colors = theme.colorScheme;
-    final body = text.bodyMedium;
-    final boxed = BoxDecoration(
-      color: colors.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(2),
-    );
-    return MarkdownStyleSheet(
-      p: body,
-      // colour only, so links inside headings keep the heading's size
-      a: TextStyle(color: colors.primary, decoration: TextDecoration.underline),
-      h1: text.headlineSmall,
-      h2: text.titleLarge,
-      h3: text.titleMedium,
-      h4: text.titleSmall,
-      h5: text.bodyLarge,
-      h6: text.bodyLarge,
-      code: body?.copyWith(
-        fontFamily: 'monospace',
-        backgroundColor: colors.surfaceContainerHighest,
-      ),
-      blockquote: body,
-      listBullet: body,
-      tableHead: body?.copyWith(fontWeight: FontWeight.w700),
-      tableBody: body,
-      blockquoteDecoration: boxed,
-      codeblockDecoration: boxed,
-      horizontalRuleDecoration: BoxDecoration(
-        border: Border(top: BorderSide(color: theme.dividerColor)),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: widget.title),
       body: _markdown == null
           ? const Center(child: CircularProgressIndicator())
-          : Markdown(
-              data: _markdown!,
-              styleSheet: _styleSheet(Theme.of(context)),
-              onTapLink: (text, href, title) {
-                final uri = href == null ? null : Uri.tryParse(href);
-                if (uri != null &&
-                    (uri.scheme == 'http' || uri.scheme == 'https')) {
-                  launchUrl(uri, mode: LaunchMode.externalApplication);
-                }
-              },
-            ),
+          : AppMarkdown(data: _markdown!),
     );
   }
 }

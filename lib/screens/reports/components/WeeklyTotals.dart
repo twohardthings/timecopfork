@@ -148,7 +148,7 @@ class _WeeklyTotalsState extends State<WeeklyTotals> {
                   lineTouchData: LineTouchData(
                       enabled: true,
                       touchTooltipData: LineTouchTooltipData(
-                          tooltipBgColor: theme.cardColor,
+                          getTooltipColor: (_) => theme.cardColor,
                           getTooltipItems: (List<LineBarSpot> spots) {
                             return spots.map((LineBarSpot spot) {
                               return LineTooltipItem(

@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:flutter_material_color_picker/flutter_material_color_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timecop/models/theme_type.dart';
@@ -63,6 +64,43 @@ void main() {
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('images/${screen.key}_${variant.key}.png'),
+        );
+      });
+    }
+  }
+
+  // dialogs, in the light and dark themes
+  final dialogs = <String, Future<void> Function(WidgetTester, TestApp)>{
+    // the second page of the colour picker, with the back button
+    'project_editor': (tester, app) async {
+      await app.push(const ProjectsScreen());
+      await tester.tap(find.byKey(const Key('addProject')));
+      await app.settle();
+      await tester.tap(find.byType(CircleColor).at(5));
+      await app.settle();
+    },
+    'filter_days': (tester, app) async {
+      await app.push(SettingsScreen());
+      await tester.tap(find.text('Default Filter Period (Days)'));
+      await app.settle();
+    },
+  };
+
+  for (final dialog in dialogs.entries) {
+    for (final variant in ['light', 'dark']) {
+      testWidgets('${dialog.key} ($variant)', (tester) async {
+        final app = await pumpApp(
+          tester,
+          data: await sampleData(),
+          settings: InMemorySettingsProvider(
+            theme: variants[variant]!.$1,
+            locale: const Locale('en'),
+          ),
+        );
+        await dialog.value(tester, app);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('images/${dialog.key}_$variant.png'),
         );
       });
     }

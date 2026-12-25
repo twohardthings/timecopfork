@@ -1,6 +1,8 @@
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:timecop/models/theme_type.dart';
 import 'package:timecop/models/timer_entry.dart';
 import 'package:timecop/screens/timer/TimerEditor.dart';
 
@@ -90,6 +92,82 @@ void main() {
     await tester.tap(find.byKey(const Key('saveDetails')));
     await app.settle();
     expect(stored(app, timer).projectID, isNull);
+  });
+
+  // The Markdown package is built on the legacy Material library and would
+  // show the notes in that library's light theme.
+  for (final theme in [ThemeType.light, ThemeType.dark]) {
+    testWidgets('shows the notes in the ${theme.name} theme', (tester) async {
+      final app = await pumpApp(
+        tester,
+        data: await sampleData(),
+        settings: InMemorySettingsProvider(theme: theme),
+      );
+      final timer = app.timers.state.timers.firstWhere(
+        (t) => t.description == 'App development',
+      );
+      await app.push(
+        TimerEditor(
+          timer: TimerEntry.clone(timer, notes: '# Title\n\nPlain text'),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final text = Theme.of(tester.element(find.byType(Markdown))).textTheme;
+      void expectStyle(String content, TextStyle expected) {
+        final span = tester
+            .widget<RichText>(find.text(content, findRichText: true).first)
+            .text;
+        final style = span
+            .getSpanForPosition(const TextPosition(offset: 0))!
+            .style!;
+        expect(style.color, expected.color);
+        expect(style.fontFamily, expected.fontFamily);
+        expect(style.fontSize, expected.fontSize);
+      }
+
+      expectStyle('Title', text.headlineSmall!);
+      expectStyle('Plain text', text.bodyMedium!);
+    });
+  }
+
+  testWidgets('links in the notes open in the browser', (tester) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'launch') {
+        opened.add((call.arguments as Map)['url'] as String);
+      }
+      return true;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+
+    final app = await pumpApp(tester, data: await sampleData());
+    final timer = app.timers.state.timers.firstWhere(
+      (t) => t.description == 'App development',
+    );
+    await app.push(
+      TimerEditor(
+        timer: TimerEntry.clone(
+          timer,
+          notes: '[web](https://example.com/a)\n\n[phone](tel:123)',
+        ),
+      ),
+    );
+    for (final link in ['web', 'phone']) {
+      await tester.tap(find.text(link, findRichText: true).first);
+      await app.settle();
+    }
+    expect(tester.takeException(), isNull);
+    // only web links, and without opening the notes dialog
+    expect(opened, ['https://example.com/a']);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('edits the notes', (tester) async {
