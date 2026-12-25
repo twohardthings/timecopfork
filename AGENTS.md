@@ -125,6 +125,11 @@ These are what users and other repositories rely on:
     release notes have no VirusTotal table.
   - F-Droid: without `FDROID_DISPATCH_TOKEN`, or if the trigger fails, the
     F-Droid repo picks the release up with its daily run.
+- Claude Code with the Codex plugin: run a local `/codex:review` against
+  `master` on every commit of your PR, small fixes and docs included, before
+  pushing it. Fix findings that hold up and review the fix commit the same way.
+  If Codex can't run, say so instead of skipping it silently. Without the
+  plugin, skip this step.
 - Codex reviews every PR by itself. CodeRabbit has to be asked while the
   repository has fewer than 10 stars: comment `@coderabbitai review` on the PR
   once it's ready, and again after pushing larger changes. It allows about one
