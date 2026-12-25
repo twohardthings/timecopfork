@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+* Updated the remaining dependencies to their current major versions (#15).
+* Replaced the discontinued Markdown package with its successor (#14).
+* Web links in timer notes open in the browser.
+
+### Fixed
+* Timer notes and the "Default Filter Period (Days)" picker follow the app's
+  theme and font; they were barely readable in the dark themes (#14, #15).
+
 ## [1.1.0] - 2026-11-20
 New opt-in privacy setting. Updating from 1.0.2 keeps your data.
 

@@ -188,6 +188,17 @@ class SettingsScreen extends StatelessWidget {
                                   value: tempDays,
                                   infiniteLoop: true,
                                   haptics: true,
+                                  // numberpicker would use the legacy Material
+                                  // library's light theme
+                                  textStyle:
+                                      Theme.of(context).textTheme.bodyMedium,
+                                  selectedTextStyle: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary),
                                 ),
                                 title:
                                     Text(L10N.of(context).tr.defaultFilterDays),

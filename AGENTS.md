@@ -10,7 +10,7 @@ a Flutter app (Dart package `timecop`), released for **Android only**. The
 
 ## Toolchain and checks
 
-- Flutter stable (3.50 at the time of writing), Dart ≥ 3.13.
+- Flutter stable (3.50 at the time of writing), Dart ≥ 3.14.
 - Android: Gradle 9.5, AGP 9.3, Kotlin 2.4, Java 17, `compileSdk` 37,
   `minSdk` 24 (Flutter's default). Flutter refuses older Gradle, AGP or
   Kotlin versions.

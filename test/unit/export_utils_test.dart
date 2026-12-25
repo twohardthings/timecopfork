@@ -24,7 +24,7 @@ void main() {
       end,
       projects ?? <Project?>[null, ...app.projects.state.projects],
     );
-    return const CsvToListConverter(shouldParseNumbers: false).convert(csv);
+    return const CsvDecoder().convert(csv);
   }
 
   Future<void> set(TestApp app, SetBoolValueEvent event) async {

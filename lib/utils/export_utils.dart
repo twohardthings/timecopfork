@@ -199,7 +199,7 @@ class ExportUtils {
       DateTime? endDate, List<Project?> selectedProjects) {
     final filteredTimers =
         _getFilteredTimers(context, startDate, endDate, selectedProjects);
-    return const ListToCsvConverter(delimitAllFields: true).convert(
+    return const CsvEncoder(quoteMode: QuoteMode.always).convert(
         _preprocessData(
             context, filteredTimers, _DurationFormat.decimal, false));
   }
