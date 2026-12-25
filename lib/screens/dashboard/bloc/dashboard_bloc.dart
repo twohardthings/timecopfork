@@ -134,14 +134,19 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           event.search));
     });
 
+    var timers = timersBloc.state.timers;
     var newest = _newestTimer(timersBloc);
     _subscriptions = [
       projectsBloc.stream.listen((_) => _updateDefaultProject()),
       settingsBloc.stream.listen((_) => _updateDefaultProject()),
-      timersBloc.stream.listen((_) {
-        // The timers bloc also emits every second, and before it has a timer
-        // that was just started. The default is only new with a new last timer
-        // or project.
+      timersBloc.stream.listen((state) {
+        // The timers bloc emits every second to update the clock, with the
+        // same list. Don't search a long history each time.
+        if (identical(state.timers, timers)) return;
+        timers = state.timers;
+
+        // It also emits before it has a timer that was just started. The
+        // default is only new with a new last timer or project.
         final previous = newest;
         newest = _newestTimer(timersBloc);
         if (newest?.id != previous?.id ||
