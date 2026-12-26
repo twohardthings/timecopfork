@@ -1,26 +1,36 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:timecop/models/timer_entry.dart';
 
 /// `2026-07-01`, in every language. The time zone is the one of [date].
 String _day(DateTime date) => date.toIso8601String().split('T').first;
 
-/// The file name for an export of the timers from [start] to [end], such as
-/// `timecop_2026-07-01_to_2026-07-31.csv`, or `timecop_2026-07-01.csv` for a
-/// single day.
+/// The file name for an export of [timers] with the chosen [start] and [end],
+/// such as `timecop_2026-07-01_to_2026-07-31.csv`, or `timecop_2026-07-01.csv`
+/// for a single day.
 ///
-/// Without a chosen start date, [start] is that of the oldest exported timer, or
-/// `null` if there is none. Without an [end], or with one in the future, the
-/// period ends today.
+/// Without a [start], the period starts at the oldest timer. Without an [end],
+/// or with one in the future, it ends today, or later if a timer does.
 String exportFileName({
   required DateTime? start,
   required DateTime? end,
+  required Iterable<TimerEntry> timers,
   required String extension,
   required DateTime now,
 }) {
-  final last = _day(end == null || end.isAfter(now) ? now : end);
-  final first = start == null ? last : _day(start);
-  final period = first.compareTo(last) < 0 ? '${first}_to_$last' : first;
+  var last = end == null || end.isAfter(now) ? now : end;
+  DateTime? oldest;
+  for (final timer in timers) {
+    if (oldest == null || timer.startTime.isBefore(oldest)) {
+      oldest = timer.startTime;
+    }
+    final timerEnd = timer.endTime;
+    if (timerEnd != null && timerEnd.isAfter(last)) last = timerEnd;
+  }
+  final from = _day(start ?? oldest ?? last);
+  final to = _day(last);
+  final period = from.compareTo(to) < 0 ? '${from}_to_$to' : from;
   return 'timecop_$period.$extension';
 }
 
@@ -32,15 +42,27 @@ String databaseExportFileName(DateTime now) {
 }
 
 /// Deletes the database copies that earlier exports left in [directory], so
-/// that they don't pile up. Never call it with the live database's directory.
-Future<void> deleteDatabaseCopies(Directory directory) async {
+/// that they don't pile up, but not the new one called [keep]. Never call it
+/// with the live database's directory.
+///
+/// Copies that can't be deleted only take up space, so errors are ignored: the
+/// export matters more.
+Future<void> deleteOldDatabaseCopies(
+  Directory directory, {
+  required String keep,
+}) async {
   final copy = RegExp(r'^timecop(_\d{4}-\d\d-\d\d_\d{4})?\.db$');
-  await for (final file in directory.list(followLinks: false)) {
-    if (file is! File || !copy.hasMatch(p.basename(file.path))) continue;
-    try {
-      await file.delete();
-    } on FileSystemException {
-      // It only takes up space. The new export matters more.
+  try {
+    await for (final file in directory.list(followLinks: false)) {
+      final name = p.basename(file.path);
+      if (file is! File || name == keep || !copy.hasMatch(name)) continue;
+      try {
+        await file.delete();
+      } on FileSystemException {
+        // continue with the next one
+      }
     }
+  } on FileSystemException {
+    // the directory can't be listed
   }
 }

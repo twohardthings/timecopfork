@@ -121,10 +121,10 @@ class ExportMenu extends StatelessWidget {
                   // on android, copy it somewhere where it can be shared
                   final directory = await getExternalStorageDirectory();
                   if (directory != null) {
-                    await deleteDatabaseCopies(directory);
                     final copiedDB =
                         await dbFile.copy(p.join(directory.path, fileName));
                     dbPath = copiedDB.path;
+                    await deleteOldDatabaseCopies(directory, keep: fileName);
                   }
                 }
                 await SharePlus.instance.share(ShareParams(

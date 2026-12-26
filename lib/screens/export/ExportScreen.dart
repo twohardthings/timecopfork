@@ -258,10 +258,10 @@ class _ExportScreenState extends State<ExportScreen> {
     );
   }
 
-  /// The name for an export of [timers], which are sorted with the oldest first.
   String _fileName(List<TimerEntry> timers, String extension) => exportFileName(
-      start: _startDate ?? timers.firstOrNull?.startTime,
+      start: _startDate,
       end: _endDate,
+      timers: timers,
       extension: extension,
       now: DateTime.now());
 
