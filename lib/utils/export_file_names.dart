@@ -9,17 +9,17 @@ String _day(DateTime date) => date.toIso8601String().split('T').first;
 /// `timecop_2026-07-01_to_2026-07-31.csv`, or `timecop_2026-07-01.csv` for a
 /// single day.
 ///
-/// If no [start] was chosen, it's the day of the oldest exported timer
-/// ([oldest]). Without an [end], or with one in the future, it's today.
+/// Without a chosen start date, [start] is that of the oldest exported timer, or
+/// `null` if there is none. Without an [end], or with one in the future, the
+/// period ends today.
 String exportFileName({
   required DateTime? start,
   required DateTime? end,
-  required DateTime? oldest,
   required String extension,
   required DateTime now,
 }) {
   final last = _day(end == null || end.isAfter(now) ? now : end);
-  final first = _day(start ?? oldest ?? end ?? now);
+  final first = start == null ? last : _day(start);
   final period = first.compareTo(last) < 0 ? '${first}_to_$last' : first;
   return 'timecop_$period.$extension';
 }

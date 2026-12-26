@@ -254,10 +254,9 @@ class _ExportScreenState extends State<ExportScreen> {
   }
 
   String _fileName(BuildContext context, String extension) => exportFileName(
-      start: _startDate,
+      start: _startDate ??
+          ExportUtils.oldestExportedStart(context, _endDate, selectedProjects),
       end: _endDate,
-      oldest: ExportUtils.oldestExportedStart(
-          context, _startDate, _endDate, selectedProjects),
       extension: extension,
       now: DateTime.now());
 
