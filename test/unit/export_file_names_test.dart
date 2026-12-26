@@ -81,6 +81,12 @@ void main() {
       );
     });
 
+    test('a timer counts for the day it starts on', () {
+      // grouped timers can seem to end on the next day
+      final timers = [(DateTime(2026, 12, 7, 12), DateTime(2026, 12, 8, 1))];
+      expect(name(timers: timers), 'timecop_2026-12-07.csv');
+    });
+
     test('no start and no timers', () {
       expect(name(), 'timecop_2026-12-07.csv');
       expect(name(end: endOf(7, 31)), 'timecop_2026-07-31.csv');

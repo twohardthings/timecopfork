@@ -11,7 +11,9 @@ String _day(DateTime date) => date.toIso8601String().split('T').first;
 /// for a single day.
 ///
 /// Without a [start], the period starts at the oldest timer. Without an [end],
-/// or with one in the future, it ends today, or later if a timer does.
+/// or with one in the future, it ends today, or on the day of the newest timer
+/// if that's later. A timer counts for the day it starts on, as in the export's
+/// date column; the end of grouped timers isn't a real time.
 String exportFileName({
   required DateTime? start,
   required DateTime? end,
@@ -25,8 +27,7 @@ String exportFileName({
     if (oldest == null || timer.startTime.isBefore(oldest)) {
       oldest = timer.startTime;
     }
-    final timerEnd = timer.endTime;
-    if (timerEnd != null && timerEnd.isAfter(last)) last = timerEnd;
+    if (timer.startTime.isAfter(last)) last = timer.startTime;
   }
   final from = _day(start ?? oldest ?? last);
   final to = _day(last);
