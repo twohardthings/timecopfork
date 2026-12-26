@@ -30,6 +30,7 @@ import 'package:timecop/l10n.dart';
 import 'package:timecop/models/project.dart';
 import 'package:timecop/models/timer_entry.dart';
 import 'package:timecop/screens/export/components/ExportMenu.dart';
+import 'package:timecop/utils/export_file_names.dart';
 import 'package:timecop/utils/export_utils.dart';
 
 class ExportScreen extends StatefulWidget {
@@ -219,13 +220,14 @@ class _ExportScreenState extends State<ExportScreen> {
                     icon: const FaIcon(FontAwesomeIcons.fileCsv),
                     onPressed: () async {
                       final localizations = L10N.of(context);
+                      final timers = ExportUtils.getFilteredTimers(
+                          context, _startDate, _endDate, selectedProjects);
                       await _export(
                           localizations: localizations,
-                          stringContent: ExportUtils.toCSVString(
-                              context, _startDate, _endDate, selectedProjects),
+                          stringContent:
+                              ExportUtils.toCSVString(context, timers),
                           mimetype: "text/csv",
-                          fileName:
-                              "timecop_${DateTime.now().toIso8601String().split('T').first}.csv",
+                          fileName: _fileName(timers, "csv"),
                           dateFormat: dateFormat);
                     }),
                 FloatingActionButton.extended(
@@ -234,15 +236,18 @@ class _ExportScreenState extends State<ExportScreen> {
                     icon: const FaIcon(FontAwesomeIcons.solidFilePdf),
                     onPressed: () async {
                       final localizations = L10N.of(context);
-                      final pdf = await ExportUtils.toPDF(context, _startDate,
-                          _endDate ?? DateTime.now(), selectedProjects);
+                      final endDate = _endDate ?? DateTime.now();
+                      final timers = ExportUtils.getFilteredTimers(
+                          context, _startDate, endDate, selectedProjects);
+                      final fileName = _fileName(timers, "pdf");
+                      final pdf = await ExportUtils.toPDF(
+                          context, _startDate, endDate, timers);
                       final pdfBytes = await pdf.save();
                       await _export(
                           localizations: localizations,
                           byteContent: pdfBytes,
                           mimetype: "application/pdf",
-                          fileName:
-                              "timecop_${DateTime.now().toIso8601String().split('T').first}.pdf",
+                          fileName: fileName,
                           dateFormat: dateFormat);
                     })
               ],
@@ -252,6 +257,13 @@ class _ExportScreenState extends State<ExportScreen> {
       ]),
     );
   }
+
+  String _fileName(List<TimerEntry> timers, String extension) => exportFileName(
+      start: _startDate,
+      end: _endDate,
+      timers: timers,
+      extension: extension,
+      now: DateTime.now());
 
   Future<void> _export(
       {required L10N localizations,

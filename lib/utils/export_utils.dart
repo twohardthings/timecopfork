@@ -33,7 +33,9 @@ enum _DurationFormat { decimal, time, both }
 
 class ExportUtils {
   //TODO add percentage of total as a possible column
-  static List<TimerEntry> _getFilteredTimers(mat.BuildContext context,
+  /// The timers to export with these filters, oldest first, and grouped if
+  /// that's turned on.
+  static List<TimerEntry> getFilteredTimers(mat.BuildContext context,
       DateTime? startDate, DateTime? endDate, List<Project?> selectedProjects) {
     final timers = BlocProvider.of<TimersBloc>(context);
     final settingsBloc = BlocProvider.of<SettingsBloc>(context);
@@ -195,21 +197,17 @@ class ExportUtils {
     }
   }
 
-  static String toCSVString(mat.BuildContext context, DateTime? startDate,
-      DateTime? endDate, List<Project?> selectedProjects) {
-    final filteredTimers =
-        _getFilteredTimers(context, startDate, endDate, selectedProjects);
+  static String toCSVString(
+      mat.BuildContext context, List<TimerEntry> filteredTimers) {
     return const CsvEncoder(quoteMode: QuoteMode.always).convert(
         _preprocessData(
             context, filteredTimers, _DurationFormat.decimal, false));
   }
 
   static Future<Document> toPDF(mat.BuildContext context, DateTime? startDate,
-      DateTime endDate, List<Project?> selectedProjects) async {
+      DateTime endDate, List<TimerEntry> filteredTimers) async {
     final localizations = L10N.of(context);
 
-    final filteredTimers =
-        _getFilteredTimers(context, startDate, endDate, selectedProjects);
     final data =
         _preprocessData(context, filteredTimers, _DurationFormat.time, true);
     final total = _getTotalTime(filteredTimers);

@@ -26,6 +26,7 @@ import 'package:timecop/blocs/settings/bloc.dart';
 import 'package:timecop/blocs/timers/timers_bloc.dart';
 import 'package:timecop/data_providers/data/database_provider.dart';
 import 'package:timecop/l10n.dart';
+import 'package:timecop/utils/export_file_names.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum ExportMenuItem {
@@ -104,12 +105,13 @@ class ExportMenu extends StatelessWidget {
             break;
           case ExportMenuItem.export:
             final dbFile = await DatabaseProvider.getDatabaseFile();
+            final fileName = databaseExportFileName(DateTime.now());
 
             try {
               if (Platform.isMacOS || Platform.isLinux) {
                 await FilePicker.saveFile(
                   dialogTitle: "",
-                  fileName: "timecop.db",
+                  fileName: fileName,
                   bytes: await dbFile.readAsBytes(),
                   mimeType: "application/vnd.sqlite3",
                 );
@@ -120,8 +122,9 @@ class ExportMenu extends StatelessWidget {
                   final directory = await getExternalStorageDirectory();
                   if (directory != null) {
                     final copiedDB =
-                        await dbFile.copy(p.join(directory.path, "timecop.db"));
+                        await dbFile.copy(p.join(directory.path, fileName));
                     dbPath = copiedDB.path;
+                    await deleteOldDatabaseCopies(directory, keep: fileName);
                   }
                 }
                 await SharePlus.instance.share(ShareParams(

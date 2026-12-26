@@ -33,7 +33,7 @@ void main() {
     expect(app.tester.takeException(), isNull);
     final file = files.saved.single;
     expect(file.mimeType, 'text/csv');
-    expect(file.fileName, matches(r'^timecop_\d{4}-\d\d-\d\d\.csv$'));
+    expect(file.fileName, matches(r'^timecop_[\d_to-]+\.csv$'));
     return const LineSplitter().convert(utf8.decode(file.bytes));
   }
 
@@ -128,6 +128,36 @@ void main() {
     expect(await exportCsv(app), hasLength(1));
   });
 
+  testWidgets('the file name has the exported period', (tester) async {
+    String day(DateTime date) => date.toIso8601String().split('T').first;
+    final today = day(DateTime.now());
+    final app = await openExport(tester);
+
+    // no start date: from the oldest exported timer
+    await exportCsv(app);
+    expect(files.saved.single.fileName, 'timecop_2020-03-02_to_$today.csv');
+
+    // 'Coffee' is the only timer without a project
+    await tester.tap(find.text('Projects'));
+    await app.settle();
+    for (final name in ['Time Cop', 'Administration']) {
+      await tester.tap(find.widgetWithText(CheckboxListTile, name));
+    }
+    await app.settle();
+    await exportCsv(app);
+    expect(files.saved.single.fileName, 'timecop_2020-03-04_to_$today.csv');
+
+    await tester.ensureVisible(find.text('Last month'));
+    await app.settle();
+    await tester.tap(find.text('Last month'));
+    await app.settle();
+    await exportCsv(app);
+    final now = DateTime.now();
+    final first = day(DateTime(now.year, now.month - 1, 1));
+    final last = day(DateTime(now.year, now.month, 0));
+    expect(files.saved.single.fileName, 'timecop_${first}_to_$last.csv');
+  });
+
   testWidgets('exports a PDF', (tester) async {
     final app = await openExport(tester);
     await tester.tap(find.text('To PDF'));
@@ -135,7 +165,10 @@ void main() {
     expect(tester.takeException(), isNull);
     final file = files.saved.single;
     expect(file.mimeType, 'application/pdf');
-    expect(file.fileName, endsWith('.pdf'));
+    expect(
+      file.fileName,
+      matches(r'^timecop_2020-03-02_to_\d{4}-\d\d-\d\d\.pdf$'),
+    );
     expect(ascii.decode(file.bytes.sublist(0, 5)), '%PDF-');
     expect(file.bytes.length, greaterThan(1000));
   });

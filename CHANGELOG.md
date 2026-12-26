@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   project of the last timer for the next one, instead of "(no project)" (#50).
 
 ### Changed
+* CSV and PDF exports are named after the period they cover, such as
+  `timecop_2026-07-01_to_2026-07-31.csv`, or `timecop_2026-07-01.csv` for a
+  single day (#49).
+* Database exports have the date and time in their name, such as
+  `timecop_2026-12-07_1313.db` instead of `timecop.db` (#49).
 * Updated the remaining dependencies to their current major versions (#15).
 * Replaced the discontinued Markdown package with its successor (#14).
 * Web links in timer notes open in the browser.
