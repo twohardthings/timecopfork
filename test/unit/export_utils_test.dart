@@ -20,9 +20,12 @@ void main() {
   }) {
     final csv = ExportUtils.toCSVString(
       app.context,
-      start,
-      end,
-      projects ?? <Project?>[null, ...app.projects.state.projects],
+      ExportUtils.getFilteredTimers(
+        app.context,
+        start,
+        end,
+        projects ?? <Project?>[null, ...app.projects.state.projects],
+      ),
     );
     return const CsvDecoder().convert(csv);
   }
@@ -49,9 +52,12 @@ void main() {
 
   testWidgets('every field is quoted', (tester) async {
     final app = await pumpApp(tester);
-    final csv = ExportUtils.toCSVString(app.context, null, null, [
-      ...app.projects.state.projects,
-    ]);
+    final csv = ExportUtils.toCSVString(
+      app.context,
+      ExportUtils.getFilteredTimers(app.context, null, null, [
+        ...app.projects.state.projects,
+      ]),
+    );
     expect(
       csv.split('\r\n').first,
       '"Date","Project","Description","Time (hours)","Notes"',

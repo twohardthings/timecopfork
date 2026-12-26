@@ -220,12 +220,14 @@ class _ExportScreenState extends State<ExportScreen> {
                     icon: const FaIcon(FontAwesomeIcons.fileCsv),
                     onPressed: () async {
                       final localizations = L10N.of(context);
+                      final timers = ExportUtils.getFilteredTimers(
+                          context, _startDate, _endDate, selectedProjects);
                       await _export(
                           localizations: localizations,
-                          stringContent: ExportUtils.toCSVString(
-                              context, _startDate, _endDate, selectedProjects),
+                          stringContent:
+                              ExportUtils.toCSVString(context, timers),
                           mimetype: "text/csv",
-                          fileName: _fileName(context, "csv"),
+                          fileName: _fileName(timers, "csv"),
                           dateFormat: dateFormat);
                     }),
                 FloatingActionButton.extended(
@@ -234,9 +236,12 @@ class _ExportScreenState extends State<ExportScreen> {
                     icon: const FaIcon(FontAwesomeIcons.solidFilePdf),
                     onPressed: () async {
                       final localizations = L10N.of(context);
-                      final fileName = _fileName(context, "pdf");
-                      final pdf = await ExportUtils.toPDF(context, _startDate,
-                          _endDate ?? DateTime.now(), selectedProjects);
+                      final endDate = _endDate ?? DateTime.now();
+                      final timers = ExportUtils.getFilteredTimers(
+                          context, _startDate, endDate, selectedProjects);
+                      final fileName = _fileName(timers, "pdf");
+                      final pdf = await ExportUtils.toPDF(
+                          context, _startDate, endDate, timers);
                       final pdfBytes = await pdf.save();
                       await _export(
                           localizations: localizations,
@@ -253,9 +258,9 @@ class _ExportScreenState extends State<ExportScreen> {
     );
   }
 
-  String _fileName(BuildContext context, String extension) => exportFileName(
-      start: _startDate ??
-          ExportUtils.oldestExportedStart(context, _endDate, selectedProjects),
+  /// The name for an export of [timers], which are sorted with the oldest first.
+  String _fileName(List<TimerEntry> timers, String extension) => exportFileName(
+      start: _startDate ?? timers.firstOrNull?.startTime,
       end: _endDate,
       extension: extension,
       now: DateTime.now());
