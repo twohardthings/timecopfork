@@ -39,6 +39,8 @@ All changes are listed in the [changelog](CHANGELOG.md). Credit for the app itse
 
 The fork is Android-only and is not in an app store. There are three ways to install it.
 
+Development builds: every change on `master` also produces the APKs, attached to the [Dart workflow](https://github.com/twohardthings/timecopfork/actions/workflows/dart.yml?query=branch%3Amaster) run under **Artifacts** (you need to be signed in to GitHub).
+
 ### With Obtainium (recommended: automatic updates)
 
 [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their GitHub releases and notifies you of updates.
@@ -81,8 +83,6 @@ A8:D7:BB:60:8B:23:F0:7F:C0:6E:45:CB:1F:F6:BD:07:25:FC:C9:91:B1:E4:80:0B:ED:84:54
 ```
 
 Paste both lines into [AppVerifier](https://github.com/soupslurpr/AppVerifier) and share the APK to it, or compare the SHA-256 with `apksigner verify --print-certs <apk>`. Obtainium also refuses updates signed with a different certificate. When CI's [VirusTotal](https://www.virustotal.com) scan of the release succeeds, the release notes also show each APK's result and link its report. Each release's notes repeat the fingerprint, read from the APKs by CI, and a release fails if it doesn't match this one.
-
-Development builds: every change on `master` also produces the APKs, attached to the [Dart workflow](https://github.com/twohardthings/timecopfork/actions/workflows/dart.yml?query=branch%3Amaster) run under **Artifacts** (you need to be signed in to GitHub).
 
 ## Motivation
 
