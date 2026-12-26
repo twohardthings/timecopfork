@@ -30,6 +30,7 @@ import 'package:timecop/l10n.dart';
 import 'package:timecop/models/project.dart';
 import 'package:timecop/models/timer_entry.dart';
 import 'package:timecop/screens/export/components/ExportMenu.dart';
+import 'package:timecop/utils/export_file_names.dart';
 import 'package:timecop/utils/export_utils.dart';
 
 class ExportScreen extends StatefulWidget {
@@ -224,8 +225,7 @@ class _ExportScreenState extends State<ExportScreen> {
                           stringContent: ExportUtils.toCSVString(
                               context, _startDate, _endDate, selectedProjects),
                           mimetype: "text/csv",
-                          fileName:
-                              "timecop_${DateTime.now().toIso8601String().split('T').first}.csv",
+                          fileName: _fileName(context, "csv"),
                           dateFormat: dateFormat);
                     }),
                 FloatingActionButton.extended(
@@ -234,6 +234,7 @@ class _ExportScreenState extends State<ExportScreen> {
                     icon: const FaIcon(FontAwesomeIcons.solidFilePdf),
                     onPressed: () async {
                       final localizations = L10N.of(context);
+                      final fileName = _fileName(context, "pdf");
                       final pdf = await ExportUtils.toPDF(context, _startDate,
                           _endDate ?? DateTime.now(), selectedProjects);
                       final pdfBytes = await pdf.save();
@@ -241,8 +242,7 @@ class _ExportScreenState extends State<ExportScreen> {
                           localizations: localizations,
                           byteContent: pdfBytes,
                           mimetype: "application/pdf",
-                          fileName:
-                              "timecop_${DateTime.now().toIso8601String().split('T').first}.pdf",
+                          fileName: fileName,
                           dateFormat: dateFormat);
                     })
               ],
@@ -252,6 +252,14 @@ class _ExportScreenState extends State<ExportScreen> {
       ]),
     );
   }
+
+  String _fileName(BuildContext context, String extension) => exportFileName(
+      start: _startDate,
+      end: _endDate,
+      oldest: ExportUtils.oldestExportedStart(
+          context, _startDate, _endDate, selectedProjects),
+      extension: extension,
+      now: DateTime.now());
 
   Future<void> _export(
       {required L10N localizations,

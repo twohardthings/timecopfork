@@ -195,6 +195,23 @@ class ExportUtils {
     }
   }
 
+  /// The start of the oldest timer that an export with these filters contains,
+  /// or `null` if it contains none.
+  static DateTime? oldestExportedStart(
+      mat.BuildContext context,
+      DateTime? startDate,
+      DateTime? endDate,
+      List<Project?> selectedProjects) {
+    DateTime? oldest;
+    for (final timer
+        in _getFilteredTimers(context, startDate, endDate, selectedProjects)) {
+      if (oldest == null || timer.startTime.isBefore(oldest)) {
+        oldest = timer.startTime;
+      }
+    }
+    return oldest;
+  }
+
   static String toCSVString(mat.BuildContext context, DateTime? startDate,
       DateTime? endDate, List<Project?> selectedProjects) {
     final filteredTimers =
