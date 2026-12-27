@@ -113,7 +113,7 @@ class ExportUtils {
 
   static List<List<String>> _preprocessData(
       ProjectsBloc projects,
-      SettingsBloc settingsBloc,
+      SettingsState settings,
       ExportLanguage language,
       List<TimerEntry> filteredTimers,
       _DurationFormat durationFormat,
@@ -121,54 +121,54 @@ class ExportUtils {
     final (:tr, :locale) = language;
 
     List<String> headers = [];
-    if (settingsBloc.state.exportIncludeDate) {
+    if (settings.exportIncludeDate) {
       headers.add(tr.date);
     }
-    if (settingsBloc.state.exportIncludeProject) {
+    if (settings.exportIncludeProject) {
       headers.add(tr.project);
     }
-    if (settingsBloc.state.exportIncludeDescription) {
+    if (settings.exportIncludeDescription) {
       headers.add(tr.description);
     }
-    if (settingsBloc.state.exportIncludeProjectDescription) {
+    if (settings.exportIncludeProjectDescription) {
       headers.add(tr.combinedProjectDescription);
     }
-    if (settingsBloc.state.exportIncludeStartTime) {
+    if (settings.exportIncludeStartTime) {
       headers.add(tr.startTime);
     }
-    if (settingsBloc.state.exportIncludeEndTime) {
+    if (settings.exportIncludeEndTime) {
       headers.add(tr.endTime);
     }
-    if (settingsBloc.state.exportIncludeDurationHours) {
+    if (settings.exportIncludeDurationHours) {
       headers.add(tr.timeH);
     }
-    if (settingsBloc.state.exportIncludeNotes) {
+    if (settings.exportIncludeNotes) {
       headers.add(tr.notes);
     }
 
     return <List<String>>[headers].followedBy(filteredTimers.map((timer) {
       List<String> row = [];
-      if (settingsBloc.state.exportIncludeDate) {
+      if (settings.exportIncludeDate) {
         row.add(DateFormat.yMd(locale).format(timer.startTime));
       }
-      if (settingsBloc.state.exportIncludeProject) {
+      if (settings.exportIncludeProject) {
         row.add(projects.getProjectByID(timer.projectID)?.name ?? "");
       }
-      if (settingsBloc.state.exportIncludeDescription) {
+      if (settings.exportIncludeDescription) {
         row.add(timer.description ?? "");
       }
-      if (settingsBloc.state.exportIncludeProjectDescription) {
+      if (settings.exportIncludeProjectDescription) {
         row.add(
             "${projects.getProjectByID(timer.projectID)?.name ?? ""}: ${timer.description ?? ""}");
       }
-      if (settingsBloc.state.exportIncludeStartTime) {
+      if (settings.exportIncludeStartTime) {
         if (compactStartEndTimes) {
           row.add(DateFormat.jm(locale).format(timer.startTime.toUtc()));
         } else {
           row.add(timer.startTime.toUtc().toIso8601String());
         }
       }
-      if (settingsBloc.state.exportIncludeEndTime) {
+      if (settings.exportIncludeEndTime) {
         if (compactStartEndTimes) {
           final duration = timer.endTime!.difference(timer.startTime);
           final dayIndicator = duration.inDays > 0
@@ -180,11 +180,11 @@ class ExportUtils {
           row.add(timer.endTime!.toUtc().toIso8601String());
         }
       }
-      if (settingsBloc.state.exportIncludeDurationHours) {
+      if (settings.exportIncludeDurationHours) {
         final duration = timer.endTime!.difference(timer.startTime);
         row.add(_formatDuration(duration, durationFormat));
       }
-      if (settingsBloc.state.exportIncludeNotes) {
+      if (settings.exportIncludeNotes) {
         row.add(timer.notes?.trim() ?? "");
       }
       return row;
@@ -207,7 +207,7 @@ class ExportUtils {
     return const CsvEncoder(quoteMode: QuoteMode.always).convert(
         _preprocessData(
             BlocProvider.of<ProjectsBloc>(context),
-            BlocProvider.of<SettingsBloc>(context),
+            BlocProvider.of<SettingsBloc>(context).state,
             _appLanguage(L10N.of(context)),
             filteredTimers,
             _DurationFormat.decimal,
@@ -235,7 +235,8 @@ class ExportUtils {
   static Future<Document> toPDF(mat.BuildContext context, DateTime? startDate,
       DateTime endDate, List<TimerEntry> filteredTimers) async {
     final projects = BlocProvider.of<ProjectsBloc>(context);
-    final settingsBloc = BlocProvider.of<SettingsBloc>(context);
+    // the settings from before the fonts load, which [filteredTimers] fit
+    final settings = BlocProvider.of<SettingsBloc>(context).state;
     final l10n = L10N.of(context);
 
     final regularFontData =
@@ -243,7 +244,7 @@ class ExportUtils {
     final language = await pdfLanguage(l10n, regularFontData);
     final (:tr, :locale) = language;
 
-    final data = _preprocessData(projects, settingsBloc, language,
+    final data = _preprocessData(projects, settings, language,
         filteredTimers, _DurationFormat.time, true);
     final total = _getTotalTime(filteredTimers);
 
