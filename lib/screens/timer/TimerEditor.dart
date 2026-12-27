@@ -263,15 +263,11 @@ class _TimerEditorState extends State<TimerEditor> {
             ListTile(
               title: Row(mainAxisSize: MainAxisSize.min, children: [
                 Expanded(
-                  child: Text(L10N.of(context).tr.startTime),
+                  child: _LabelledValue(
+                    label: L10N.of(context).tr.startTime,
+                    value: dateFormat.format(_startTime),
+                  ),
                 ),
-                Expanded(
-                    flex: 3,
-                    child: Text(
-                      dateFormat.format(_startTime),
-                      textAlign: TextAlign.right,
-                      style: theme.textTheme.bodyMedium,
-                    )),
                 PopupMenuButton<_DateTimeMenuItems>(
                     onSelected: (menuItem) {
                       switch (menuItem) {
@@ -316,14 +312,13 @@ class _TimerEditorState extends State<TimerEditor> {
             ),
             ListTile(
               title: Row(children: [
-                Expanded(child: Text(L10N.of(context).tr.endTime)),
                 Expanded(
-                    flex: 3,
-                    child: Text(
-                      _endTime == null ? "--" : dateFormat.format(_endTime!),
-                      textAlign: TextAlign.right,
-                      style: theme.textTheme.bodyMedium,
-                    )),
+                  child: _LabelledValue(
+                    label: L10N.of(context).tr.endTime,
+                    value:
+                        _endTime == null ? "--" : dateFormat.format(_endTime!),
+                  ),
+                ),
                 if (_endTime != null)
                   IconButton(
                     visualDensity: VisualDensity.compact,
@@ -567,4 +562,25 @@ class _DurationPickerModel extends dt.BasePickerModel {
   void setRightIndex(int index) => _seconds = index;
 
   String _padLeft(int value) => value.toString().padLeft(2, "0");
+}
+
+/// A label with its value at the end of the line, or below the label if they
+/// don't both fit on one line.
+class _LabelledValue extends StatelessWidget {
+  final String label;
+  final String value;
+  const _LabelledValue({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      children: [
+        Text(label),
+        Text(value, style: Theme.of(context).textTheme.bodyMedium),
+      ],
+    );
+  }
 }
