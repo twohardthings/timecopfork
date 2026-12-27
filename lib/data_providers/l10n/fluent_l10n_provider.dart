@@ -44,8 +44,12 @@ class FluentL10NProvider extends L10NProvider {
         break;
     }
 
-    String messages = await rootBundle.loadString(src);
-    bundle.addMessages(messages);
+    // Load the English texts first, so that they show wherever the language
+    // has no text of its own. Later messages override earlier ones.
+    const fallback = "l10n/en.flt";
+    for (final file in {fallback, src}) {
+      bundle.addMessages(await rootBundle.loadString(file));
+    }
 
     return FluentL10NProvider._internal(bundle);
   }
@@ -150,9 +154,6 @@ class FluentL10NProvider extends L10NProvider {
   @override
   String get sourceCode =>
       _bundle.format("sourceCode", errors: _errors) ?? "sourceCode";
-  @override
-  String get translate =>
-      _bundle.format("translate", errors: _errors) ?? "translate";
   @override
   String get startTime =>
       _bundle.format("startTime", errors: _errors) ?? "startTime";
@@ -308,6 +309,8 @@ class FluentL10NProvider extends L10NProvider {
         return "한국어";
       case "nb":
         return "Norsk Bokmål";
+      case "nl":
+        return "Nederlands";
       case "pt":
         return "Português";
       case "ru":

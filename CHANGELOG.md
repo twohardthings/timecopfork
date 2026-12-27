@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 * Settings: "Preselect Last Used Project" (off by default) selects the
   project of the last timer for the next one, instead of "(no project)" (#50).
+* Dutch as a language (machine-translated) (#25).
 
 ### Changed
 * CSV and PDF exports are named after the period they cover, such as
@@ -23,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 * Timer notes and the "Default Filter Period (Days)" picker follow the app's
   theme and font; they were barely readable in the dark themes (#14, #15).
+* Added the texts that were missing in the translations. Screens showed
+  internal names such as "nagAboutMissingTimer" there (#25).
+* Indonesian: a date filter with a start and an end shows both dates (#25).
 
 ## [1.1.0] - 2026-11-20
 New opt-in privacy setting. Updating from 1.0.2 keeps your data.

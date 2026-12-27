@@ -21,6 +21,7 @@ void main() {
     'ja': 'TimeCop フォーク',
     'ko': '타임 경찰 포크',
     'nb-NO': 'Time Cop Fork',
+    'nl': 'Time Cop Fork',
     'pt': 'Time Cop (bifurcação)',
     'ru': 'Time Cop Форк',
     'tr': 'Zaman Polisi Çatalı',

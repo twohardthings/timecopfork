@@ -103,7 +103,7 @@ Time tracking in and of itself is rather straightforward (hence all the apps on 
 * Export data as a `.csv` file, filtered by timespans and projects
 * Export the app's database for full access to all of its data
 * Automatic light mode / dark mode based on your device settings
-* Localized in several languages (thanks to [Google Translate](https://cloud.google.com/translate)): English, Arabic, German, Spanish, French, Hindi, Japanese, Korean, Portuguese, Russian, Chinese (Simplified), Chinese (Traditional), as well as Italian, Czech, Norwegian, and Indonesian (via contributors)
+* Localized in several languages (thanks to [Google Translate](https://cloud.google.com/translate)): English, Arabic, German, Spanish, French, Hindi, Japanese, Korean, Portuguese, Russian, Turkish, Danish, Dutch, Chinese (Simplified), Chinese (Traditional), as well as Italian, Czech, Norwegian, and Indonesian (via contributors)
 * Open source ([licensed under Apache-2.0](LICENSE))—fork away!
 
 ## Screenshots
@@ -168,7 +168,7 @@ New tests should start the app with `pumpApp` from [`test/helpers/pump_app.dart`
 
 Translations are handled using [Project Fluent](https://projectfluent.org/) and live in the [`l10n/`](l10n/) folder, one `.flt` file per language. If you notice an incorrect string or want to add a language, please open a pull request. (The original project's Weblate translates the original app, not this fork.)
 
-All translations except English, Italian, Czech, Norwegian, and Indonesian were originally auto-translated by [Google Translate](https://cloud.google.com/translate) using the original author's [Translate Tool](https://github.com/hamaluik/translatetool).
+All translations except English, Italian, Czech, Norwegian, and Indonesian were originally auto-translated by [Google Translate](https://cloud.google.com/translate) using the original author's [Translate Tool](https://github.com/hamaluik/translatetool). The Dutch translation and the texts that the fork added in other languages are machine translations too. Corrections by native speakers are very welcome.
 
 ## Roadmap
 

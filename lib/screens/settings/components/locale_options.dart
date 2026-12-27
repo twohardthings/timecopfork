@@ -69,6 +69,7 @@ class LocaleOptions extends StatelessWidget {
                               const Locale('ja'),
                               const Locale('ko'),
                               const Locale('nb', 'NO'),
+                              const Locale('nl'),
                               const Locale('pt'),
                               const Locale('ru'),
                               const Locale('tr'),

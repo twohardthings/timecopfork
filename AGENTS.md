@@ -53,8 +53,11 @@ a Flutter app (Dart package `timecop`), released for **Android only**. The
 - Add every new key to **all** `l10n/*.flt` files in the same PR (machine
   translations are fine; say so in the PR for native-speaker review), and
   expose it in `lib/data_providers/l10n/l10n_provider.dart` and
-  `fluent_l10n_provider.dart`. Some older keys are still missing in some
-  languages ([#25](https://github.com/twohardthings/timecopfork/issues/25)).
+  `fluent_l10n_provider.dart`. `test/unit/translations_test.dart` fails when a
+  file lacks a key; the app would show the English text there.
+- A new language also goes into `lib/main.dart`, `lib/l10n.dart`, `langName`
+  in `fluent_l10n_provider.dart`, `lib/screens/settings/components/locale_options.dart`
+  and `android/app/src/main/res/xml/locale_config.xml`.
 - `appName` is "Time Cop Fork", kept or translated per language ([#12](https://github.com/twohardthings/timecopfork/issues/12)).
   `test/unit/app_name_test.dart` pins each one, so change both together.
 
