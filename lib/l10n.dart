@@ -55,6 +55,7 @@ class _L10NDelegate extends LocalizationsDelegate<L10N> {
         'ja',
         'ko',
         'nb',
+        'nl',
         'pt',
         'ru',
         'tr',

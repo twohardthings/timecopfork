@@ -15,6 +15,7 @@
 import 'dart:collection';
 
 import 'package:csv/csv.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' as mat;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,6 +23,8 @@ import 'package:intl/intl.dart';
 import 'package:timecop/blocs/projects/projects_bloc.dart';
 import 'package:timecop/blocs/settings/bloc.dart';
 import 'package:timecop/blocs/timers/timers_bloc.dart';
+import 'package:timecop/data_providers/l10n/fluent_l10n_provider.dart';
+import 'package:timecop/data_providers/l10n/l10n_provider.dart';
 import 'package:timecop/l10n.dart';
 import 'package:timecop/models/project.dart';
 import 'package:timecop/models/project_description_pair.dart';
@@ -30,6 +33,9 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart';
 
 enum _DurationFormat { decimal, time, both }
+
+/// The texts of an export, and the locale of its dates and times.
+typedef ExportLanguage = ({L10NProvider tr, String locale});
 
 class ExportUtils {
   //TODO add percentage of total as a possible column
@@ -106,80 +112,79 @@ class ExportUtils {
           previousValue + timerEntry.endTime!.difference(timerEntry.startTime));
 
   static List<List<String>> _preprocessData(
-      mat.BuildContext context,
+      ProjectsBloc projects,
+      SettingsState settings,
+      ExportLanguage language,
       List<TimerEntry> filteredTimers,
       _DurationFormat durationFormat,
       bool compactStartEndTimes) {
-    final projects = BlocProvider.of<ProjectsBloc>(context);
-    final settingsBloc = BlocProvider.of<SettingsBloc>(context);
-
-    final localizations = L10N.of(context);
+    final (:tr, :locale) = language;
 
     List<String> headers = [];
-    if (settingsBloc.state.exportIncludeDate) {
-      headers.add(localizations.tr.date);
+    if (settings.exportIncludeDate) {
+      headers.add(tr.date);
     }
-    if (settingsBloc.state.exportIncludeProject) {
-      headers.add(localizations.tr.project);
+    if (settings.exportIncludeProject) {
+      headers.add(tr.project);
     }
-    if (settingsBloc.state.exportIncludeDescription) {
-      headers.add(localizations.tr.description);
+    if (settings.exportIncludeDescription) {
+      headers.add(tr.description);
     }
-    if (settingsBloc.state.exportIncludeProjectDescription) {
-      headers.add(localizations.tr.combinedProjectDescription);
+    if (settings.exportIncludeProjectDescription) {
+      headers.add(tr.combinedProjectDescription);
     }
-    if (settingsBloc.state.exportIncludeStartTime) {
-      headers.add(localizations.tr.startTime);
+    if (settings.exportIncludeStartTime) {
+      headers.add(tr.startTime);
     }
-    if (settingsBloc.state.exportIncludeEndTime) {
-      headers.add(localizations.tr.endTime);
+    if (settings.exportIncludeEndTime) {
+      headers.add(tr.endTime);
     }
-    if (settingsBloc.state.exportIncludeDurationHours) {
-      headers.add(localizations.tr.timeH);
+    if (settings.exportIncludeDurationHours) {
+      headers.add(tr.timeH);
     }
-    if (settingsBloc.state.exportIncludeNotes) {
-      headers.add(localizations.tr.notes);
+    if (settings.exportIncludeNotes) {
+      headers.add(tr.notes);
     }
 
     return <List<String>>[headers].followedBy(filteredTimers.map((timer) {
       List<String> row = [];
-      if (settingsBloc.state.exportIncludeDate) {
-        row.add(DateFormat.yMd().format(timer.startTime));
+      if (settings.exportIncludeDate) {
+        row.add(DateFormat.yMd(locale).format(timer.startTime));
       }
-      if (settingsBloc.state.exportIncludeProject) {
+      if (settings.exportIncludeProject) {
         row.add(projects.getProjectByID(timer.projectID)?.name ?? "");
       }
-      if (settingsBloc.state.exportIncludeDescription) {
+      if (settings.exportIncludeDescription) {
         row.add(timer.description ?? "");
       }
-      if (settingsBloc.state.exportIncludeProjectDescription) {
+      if (settings.exportIncludeProjectDescription) {
         row.add(
             "${projects.getProjectByID(timer.projectID)?.name ?? ""}: ${timer.description ?? ""}");
       }
-      if (settingsBloc.state.exportIncludeStartTime) {
+      if (settings.exportIncludeStartTime) {
         if (compactStartEndTimes) {
-          row.add(DateFormat.jm().format(timer.startTime.toUtc()));
+          row.add(DateFormat.jm(locale).format(timer.startTime.toUtc()));
         } else {
           row.add(timer.startTime.toUtc().toIso8601String());
         }
       }
-      if (settingsBloc.state.exportIncludeEndTime) {
+      if (settings.exportIncludeEndTime) {
         if (compactStartEndTimes) {
           final duration = timer.endTime!.difference(timer.startTime);
           final dayIndicator = duration.inDays > 0
-              ? " ${L10N.of(context).tr.plusXDays(duration.inDays)}"
+              ? " ${tr.plusXDays(duration.inDays)}"
               : "";
-          row.add(
-              DateFormat.jm().format(timer.endTime!.toUtc()) + dayIndicator);
+          row.add(DateFormat.jm(locale).format(timer.endTime!.toUtc()) +
+              dayIndicator);
         } else {
           row.add(timer.endTime!.toUtc().toIso8601String());
         }
       }
-      if (settingsBloc.state.exportIncludeDurationHours) {
+      if (settings.exportIncludeDurationHours) {
         final duration = timer.endTime!.difference(timer.startTime);
         row.add(_formatDuration(duration, durationFormat));
       }
-      if (settingsBloc.state.exportIncludeNotes) {
+      if (settings.exportIncludeNotes) {
         row.add(timer.notes?.trim() ?? "");
       }
       return row;
@@ -201,19 +206,49 @@ class ExportUtils {
       mat.BuildContext context, List<TimerEntry> filteredTimers) {
     return const CsvEncoder(quoteMode: QuoteMode.always).convert(
         _preprocessData(
-            context, filteredTimers, _DurationFormat.decimal, false));
+            BlocProvider.of<ProjectsBloc>(context),
+            BlocProvider.of<SettingsBloc>(context).state,
+            _appLanguage(L10N.of(context)),
+            filteredTimers,
+            _DurationFormat.decimal,
+            false));
+  }
+
+  static ExportLanguage _appLanguage(L10N l10n) =>
+      (tr: l10n.tr, locale: l10n.locale.languageCode);
+
+  /// The language of a PDF's labels and dates: the app's, or English if the
+  /// PDF's [font] lacks its letters (it only has Latin ones).
+  @visibleForTesting
+  static Future<ExportLanguage> pdfLanguage(L10N l10n, ByteData font) async {
+    final glyphs = TtfParser(font).charToGlyphIndexMap;
+    final tr = l10n.tr;
+    final labels =
+        tr.summaryReport + tr.dateRange + tr.totalHours + tr.timetable;
+    if (labels.runes.every(glyphs.containsKey)) return _appLanguage(l10n);
+    return (
+      tr: await FluentL10NProvider.load(const mat.Locale('en')),
+      locale: 'en',
+    );
   }
 
   static Future<Document> toPDF(mat.BuildContext context, DateTime? startDate,
       DateTime endDate, List<TimerEntry> filteredTimers) async {
-    final localizations = L10N.of(context);
+    final projects = BlocProvider.of<ProjectsBloc>(context);
+    // the settings from before the fonts load, which [filteredTimers] fit
+    final settings = BlocProvider.of<SettingsBloc>(context).state;
+    final l10n = L10N.of(context);
 
-    final data =
-        _preprocessData(context, filteredTimers, _DurationFormat.time, true);
+    final regularFontData =
+        await rootBundle.load('fonts/PublicSans-Regular.ttf');
+    final language = await pdfLanguage(l10n, regularFontData);
+    final (:tr, :locale) = language;
+
+    final data = _preprocessData(projects, settings, language,
+        filteredTimers, _DurationFormat.time, true);
     final total = _getTotalTime(filteredTimers);
 
-    final regularFont =
-        Font.ttf(await rootBundle.load('fonts/PublicSans-Regular.ttf'));
+    final regularFont = Font.ttf(regularFontData);
     final boldFont =
         Font.ttf(await rootBundle.load('fonts/PublicSans-Bold.ttf'));
 
@@ -238,22 +273,22 @@ class ExportUtils {
         ),
         build: (Context context) {
           return [
-            Text(localizations.tr.summaryReport, style: textStyleH1),
+            Text(tr.summaryReport, style: textStyleH1),
             SizedBox(height: 2),
             Row(children: [
               if (startDate != null)
-                Text(localizations.tr.dateRange, style: textStyleBodySubtle),
+                Text(tr.dateRange, style: textStyleBodySubtle),
               if (startDate != null)
                 Text(
-                    " ${DateFormat.yMMMd().format(startDate)}–${DateFormat.yMMMd().format(endDate)}",
+                    " ${DateFormat.yMMMd(locale).format(startDate)}–${DateFormat.yMMMd(locale).format(endDate)}",
                     style: textStyleBodySubtleBold),
               if (startDate != null) SizedBox(width: 24),
-              Text(localizations.tr.totalHours, style: textStyleBodySubtle),
+              Text(tr.totalHours, style: textStyleBodySubtle),
               Text(" ${_formatDuration(total, _DurationFormat.both)}",
                   style: textStyleBodySubtleBold),
             ]),
             SizedBox(height: 18),
-            Text(localizations.tr.timetable, style: textStyleH2),
+            Text(tr.timetable, style: textStyleH2),
             SizedBox(height: 6),
             TableHelper.fromTextArray(
                 data: data,

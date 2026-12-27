@@ -1,11 +1,19 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:csv/csv.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timecop/blocs/projects/bloc.dart';
 import 'package:timecop/blocs/settings/bloc.dart';
 import 'package:timecop/blocs/timers/bloc.dart';
+import 'package:timecop/l10n.dart';
 import 'package:timecop/models/project.dart';
+import 'package:timecop/models/timer_entry.dart';
 import 'package:timecop/utils/export_utils.dart';
 
+import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 
 // ExportUtils reads the blocs and translations from a BuildContext, so these
@@ -160,5 +168,76 @@ void main() {
     await app.settle(3);
     final descriptions = export(app).skip(1).map((r) => r[2]);
     expect(descriptions, ['Administration', 'Coffee']);
+  });
+
+  group('PDF', () {
+    final languages = [
+      for (final file in Directory('l10n').listSync())
+        if (file.path.endsWith('.flt'))
+          file.uri.pathSegments.last.replaceFirst('.flt', ''),
+    ]..sort();
+
+    for (final language in languages) {
+      testWidgets('the font has every letter in $language', (tester) async {
+        final parts = language.split('-');
+        final locale = Locale(parts[0], parts.length > 1 ? parts[1] : null);
+        final app = await pumpApp(
+          tester,
+          settings: InMemorySettingsProvider(locale: locale),
+        );
+        await set(
+          app,
+          const SetBoolValueEvent(
+            exportIncludeStartTime: true,
+            exportIncludeEndTime: true,
+            exportIncludeProjectDescription: true,
+          ),
+        );
+        // more than a day, for the "+1 day" text
+        final timers = [
+          for (final t in app.timers.state.timers)
+            TimerEntry.clone(
+              t,
+              endTime: t.startTime.add(const Duration(hours: 30)),
+            ),
+        ];
+
+        // the pdf package only prints which letters it can't draw
+        final printed = <String>[];
+        await tester.runAsync(
+          () => runZoned(
+            () async {
+              final pdf = await ExportUtils.toPDF(
+                app.context,
+                DateTime(2020, 3),
+                DateTime(2020, 3, 31),
+                timers,
+              );
+              await pdf.save();
+            },
+            zoneSpecification: ZoneSpecification(
+              print: (_, _, _, line) => printed.add(line),
+            ),
+          ),
+        );
+        expect(printed, isEmpty);
+      });
+    }
+
+    test('is in English if the font lacks the letters', () async {
+      // texts cached by the widget tests above belong to their fake clocks
+      rootBundle.clear();
+      final font = await rootBundle.load('fonts/PublicSans-Regular.ttf');
+      Future<ExportLanguage> pdfLanguage(String language) async =>
+          ExportUtils.pdfLanguage(await L10N.load(Locale(language)), font);
+
+      final german = await pdfLanguage('de');
+      expect(german.locale, 'de');
+      expect(german.tr.summaryReport, 'Zusammenfassender Bericht');
+
+      final japanese = await pdfLanguage('ja');
+      expect(japanese.locale, 'en');
+      expect(japanese.tr.summaryReport, 'Summary Report');
+    });
   });
 }

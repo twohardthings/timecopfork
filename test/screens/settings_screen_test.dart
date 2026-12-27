@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -173,6 +175,38 @@ void main() {
     expect(languageSubtitle('Automatic'), findsOneWidget);
   });
 
+  testWidgets('offers every translated language', (tester) async {
+    final translated = {
+      for (final file in Directory('l10n').listSync())
+        if (file.path.endsWith('.flt'))
+          file.uri.pathSegments.last.replaceFirst('.flt', ''),
+    };
+    final app = await openSettings(tester);
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect({
+      for (final locale in materialApp.supportedLocales) locale.toLanguageTag(),
+    }, translated);
+
+    await tester.tap(find.text('Language'));
+    await app.settle();
+    // the list only builds the rows on screen
+    final offered = <String>{};
+    for (var i = 0; i < 10; i++) {
+      offered.addAll(
+        tester
+            .widgetList<RadioListTile<Locale?>>(
+              find.byType(RadioListTile<Locale?>),
+            )
+            .map((row) => row.value?.toLanguageTag())
+            .nonNulls,
+      );
+      await tester.drag(find.byType(ListView).last, const Offset(0, -200));
+      await app.settle();
+    }
+    expect(offered, translated);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the Language row names a stored language', (tester) async {
     await openSettings(
       tester,
@@ -280,12 +314,13 @@ void main() {
     ) async {
       await openSettings(
         tester,
-        settings: InMemorySettingsProvider()
-          ..values['blockScreenshots'] = true,
+        settings: InMemorySettingsProvider()..values['blockScreenshots'] = true,
       );
       expect(sent, [true]);
-      expect(find.text("Also hides the app's content in the list of recent apps"),
-          findsOneWidget);
+      expect(
+        find.text("Also hides the app's content in the list of recent apps"),
+        findsOneWidget,
+      );
     });
 
     testWidgets('is not offered on other platforms', (tester) async {
@@ -299,8 +334,10 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('Remind to Start a Timer when None are Running'),
-          findsOneWidget);
+      expect(
+        find.text('Remind to Start a Timer when None are Running'),
+        findsOneWidget,
+      );
       expect(find.text('Block Screenshots'), findsNothing);
     });
 

@@ -312,6 +312,7 @@ class _TimeCopAppState extends State<TimeCopApp> with WidgetsBindingObserver {
                                 Locale('ja'),
                                 Locale('ko'),
                                 Locale('nb', 'NO'),
+                                Locale('nl'),
                                 Locale('pt'),
                                 Locale('ru'),
                                 Locale('tr'),
