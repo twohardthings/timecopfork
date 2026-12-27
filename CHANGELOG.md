@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added the texts that were missing in the translations. Screens showed
   internal names such as "nagAboutMissingTimer" there (#25).
 * Indonesian: a date filter with a start and an end shows both dates (#25).
+* PDF exports have English labels and dates in Arabic, Chinese, Hindi,
+  Japanese, Korean and Russian. The PDF's font lacks these letters and showed
+  boxes instead (#25).
 
 ## [1.1.0] - 2026-11-20
 New opt-in privacy setting. Updating from 1.0.2 keeps your data.
