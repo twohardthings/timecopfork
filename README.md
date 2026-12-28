@@ -21,6 +21,15 @@
 
 _Time Cop Fork_ is a fork of [Time Cop](https://github.com/hamaluik/timecop) by Kenton Hamaluik. The original's last release was 1.8.1 (November 2022), and it no longer builds with current versions of Flutter and Android. This fork keeps the app working and maintains it from here.
 
+> [!IMPORTANT]
+> The following list describes the current state of `master`. Some of it may not be in the
+> [latest release](https://github.com/twohardthings/timecopfork/releases/latest) yet; see
+> "Unreleased" in the [changelog](CHANGELOG.md) for what is still to come.
+> To try it early, open the newest successful `master` run in
+> [Actions](https://github.com/twohardthings/timecopfork/actions/workflows/dart.yml?query=branch%3Amaster)
+> and download the APKs under "Artifacts" (you need to be signed in to GitHub).
+> These builds are less tested than releases.
+
 Compared to the original, the fork:
 
 * builds with the current stable Flutter and Android toolchain, with updated dependencies
