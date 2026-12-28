@@ -47,8 +47,12 @@ jobs:
         run: flutter analyze
 
       # Unit, screen and golden tests (see "Testing" in the README).
+      # Not in UTC, the runner's time zone, where a mix-up of UTC and local time
+      # would go unnoticed. This one has no daylight saving time.
       - name: Run tests
         run: flutter test --coverage
+        env:
+          TZ: Asia/Kolkata
 
       # Line coverage of lib/, shown on the run's summary page.
       - name: Coverage summary

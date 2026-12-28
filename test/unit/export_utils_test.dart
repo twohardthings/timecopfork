@@ -171,6 +171,48 @@ void main() {
   });
 
   group('PDF', () {
+    // In UTC this can't tell local times from UTC, so CI uses another time
+    // zone (see .github/workflows/dart.yml).
+    testWidgets('has local times that fit the dates', (tester) async {
+      final app = await pumpApp(tester);
+      await set(
+        app,
+        const SetBoolValueEvent(
+          exportIncludeProject: false,
+          exportIncludeDescription: false,
+          exportIncludeStartTime: true,
+          exportIncludeEndTime: true,
+          exportIncludeNotes: false,
+        ),
+      );
+      TimerEntry timer(DateTime start, DateTime end) => TimerEntry.clone(
+        app.timers.state.timers.first,
+        startTime: start,
+        endTime: end,
+      );
+      final rows = ExportUtils.pdfRows(
+        app.projects,
+        app.settingsBloc.state,
+        (tr: L10N.of(app.context).tr, locale: 'en'),
+        [
+          timer(DateTime(2026, 7, 1, 9), DateTime(2026, 7, 1, 10)),
+          timer(DateTime(2026, 7, 2, 0, 30), DateTime(2026, 7, 2, 1, 45)),
+          timer(DateTime(2026, 7, 2, 20), DateTime(2026, 7, 3, 21)),
+        ],
+      );
+      // the space before AM and PM is a special one
+      final cells = [
+        for (final row in rows)
+          [for (final cell in row) cell.replaceAll('\u202f', ' ')],
+      ];
+      expect(cells, [
+        ['Date', 'Start Time', 'End Time', 'Time (hours)'],
+        ['7/1/2026', '9:00 AM', '10:00 AM', '1:00:00'],
+        ['7/2/2026', '12:30 AM', '1:45 AM', '1:15:00'],
+        ['7/2/2026', '8:00 PM', '9:00 PM (+ 1 d.)', '25:00:00'],
+      ]);
+    });
+
     final languages = [
       for (final file in Directory('l10n').listSync())
         if (file.path.endsWith('.flt'))

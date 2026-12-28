@@ -142,6 +142,8 @@ runs everything in [`test/`](test/), and CI runs it for every pull request and o
 - **Screen tests** ([`test/screens/`](test/screens/)): start the whole app with in-memory data and use each screen the way a user would (start and stop timers, edit, filter, export, change settings).
 - **Golden tests** ([`test/goldens/`](test/goldens/)): render each screen and compare it with a reference image in `test/goldens/images/` (light, dark and Spanish). They fail when a screen looks different from its image.
 
+CI runs them in a time zone other than UTC, where a mix-up of UTC and local time shows. To do the same on Linux or macOS, use `TZ=Asia/Kolkata flutter test`.
+
 After an intended change of the look, update the images and review them like code:
 
 ```bash

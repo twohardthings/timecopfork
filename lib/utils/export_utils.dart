@@ -163,7 +163,7 @@ class ExportUtils {
       }
       if (settings.exportIncludeStartTime) {
         if (compactStartEndTimes) {
-          row.add(DateFormat.jm(locale).format(timer.startTime.toUtc()));
+          row.add(DateFormat.jm(locale).format(timer.startTime));
         } else {
           row.add(timer.startTime.toUtc().toIso8601String());
         }
@@ -174,8 +174,7 @@ class ExportUtils {
           final dayIndicator = duration.inDays > 0
               ? " ${tr.plusXDays(duration.inDays)}"
               : "";
-          row.add(DateFormat.jm(locale).format(timer.endTime!.toUtc()) +
-              dayIndicator);
+          row.add(DateFormat.jm(locale).format(timer.endTime!) + dayIndicator);
         } else {
           row.add(timer.endTime!.toUtc().toIso8601String());
         }
@@ -232,6 +231,16 @@ class ExportUtils {
     );
   }
 
+  /// The rows of a PDF's table, starting with the headers.
+  @visibleForTesting
+  static List<List<String>> pdfRows(
+          ProjectsBloc projects,
+          SettingsState settings,
+          ExportLanguage language,
+          List<TimerEntry> filteredTimers) =>
+      _preprocessData(projects, settings, language, filteredTimers,
+          _DurationFormat.time, true);
+
   static Future<Document> toPDF(mat.BuildContext context, DateTime? startDate,
       DateTime endDate, List<TimerEntry> filteredTimers) async {
     final projects = BlocProvider.of<ProjectsBloc>(context);
@@ -244,8 +253,7 @@ class ExportUtils {
     final language = await pdfLanguage(l10n, regularFontData);
     final (:tr, :locale) = language;
 
-    final data = _preprocessData(projects, settings, language,
-        filteredTimers, _DurationFormat.time, true);
+    final data = pdfRows(projects, settings, language, filteredTimers);
     final total = _getTotalTime(filteredTimers);
 
     final regularFont = Font.ttf(regularFontData);

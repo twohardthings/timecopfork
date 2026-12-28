@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * PDF exports have English labels and dates in Arabic, Chinese, Hindi,
   Japanese, Korean and Russian. The PDF's font lacks these letters and showed
   boxes instead (#25).
+* PDF exports have the start and end times in local time, like the dates and
+  the app. They were in UTC (#57).
 * Timer editor: "Start Time" and "End Time" no longer break inside a word in
   Arabic, Danish, Russian and Spanish, or with a large system font (#26).
 
